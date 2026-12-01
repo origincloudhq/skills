@@ -594,7 +594,9 @@ impl State {
 
 /// The service of each collection of the API's resource names, such as
 /// `volumes` in `projects/{project}/zones/{zone}/volumes/{volume}`: a test
-/// checks it against the names the references give.
+/// checks it against the names the references give. A collection whose
+/// name two services use, such as `keys`, is listed with its parent,
+/// `serviceAccounts/keys`, for the service that isn't the bare name's.
 const COLLECTIONS: &[(&str, &str)] = &[
     ("billingAccounts", "billing"),
     ("billingCountries", "billing"),
@@ -606,6 +608,7 @@ const COLLECTIONS: &[(&str, &str)] = &[
     ("images", "compute"),
     ("instanceTypes", "compute"),
     ("instances", "compute"),
+    ("launchTemplates", "compute"),
     ("keyPairs", "compute"),
     ("volumeAttachments", "compute"),
     ("hostedZones", "dns"),
@@ -617,6 +620,7 @@ const COLLECTIONS: &[(&str, &str)] = &[
     ("roleBindings", "iam"),
     ("roles", "iam"),
     ("serviceAccounts", "iam"),
+    ("serviceAccounts/keys", "iam"),
     ("serviceAgents", "iam"),
     ("services", "iam"),
     ("users", "iam"),
@@ -628,12 +632,15 @@ const COLLECTIONS: &[(&str, &str)] = &[
     ("aclAssociations", "network"),
     ("acls", "network"),
     ("associations", "network"),
+    ("customerGateways", "network"),
     ("dnsPolicies", "network"),
     ("dnsPolicyAssociations", "network"),
     ("floatingIps", "network"),
     ("internetGateways", "network"),
     ("natGateways", "network"),
     ("networkInterfaces", "network"),
+    ("resolverPolicies", "network"),
+    ("resolverPolicyAssociations", "network"),
     ("routeTableAssociations", "network"),
     ("routeTables", "network"),
     ("routes", "network"),
@@ -642,12 +649,15 @@ const COLLECTIONS: &[(&str, &str)] = &[
     ("securityGroups", "network"),
     ("subnets", "network"),
     ("vpcs", "network"),
+    ("vpnConnections", "network"),
+    ("vpnGateways", "network"),
     ("snapshots", "pvs"),
     ("storageClasses", "pvs"),
     ("volumes", "pvs"),
     ("organizations", "resourcemanager"),
     ("projects", "resourcemanager"),
     ("quota", "resourcemanager"),
+    ("secrets", "secretmanager"),
     ("cases", "support"),
     ("messages", "support"),
 ];
@@ -663,11 +673,22 @@ pub fn service_of(path: &str) -> Option<&'static str> {
         Some((target, verb)) if !verb.contains('/') => target,
         _ => rest,
     };
-    rest.split('/')
-        .step_by(2)
-        .filter_map(|c| COLLECTIONS.iter().find(|(name, _)| *name == c))
-        .map(|(_, service)| *service)
-        .last()
+    let collections: Vec<&str> = rest.split('/').step_by(2).collect();
+    let service = |name: &str| {
+        COLLECTIONS
+            .iter()
+            .find(|(n, _)| *n == name)
+            .map(|(_, service)| *service)
+    };
+    collections
+        .iter()
+        .enumerate()
+        .rev()
+        .find_map(|(i, c)| {
+            i.checked_sub(1)
+                .and_then(|p| service(&format!("{}/{c}", collections[p])))
+                .or_else(|| service(c))
+        })
 }
 
 /// An operation as the API shows it: its result only once it is done.
