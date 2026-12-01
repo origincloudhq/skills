@@ -86,6 +86,9 @@ pub struct Method {
     /// The method has no MCP tool, with the reason, from origincloudhq/mcp's
     /// `[[no_tool]]` list: such as a method answering with a credential.
     pub no_tool: Option<String>,
+    /// Its output is secret material, with the reason, from
+    /// origincloudhq/mcp's `[[sensitive]]` list: such as a secret's payload.
+    pub sensitive: Option<String>,
     /// Its request takes a `request_id`, which makes a retry safe.
     pub request_id: bool,
     /// For a list answering in pages, the response's one repeated message
@@ -293,6 +296,11 @@ fn method(
         .iter()
         .find(|n| n.service == service && n.method == name)
         .map(|n| n.why.clone());
+    let sensitive = policy
+        .sensitive
+        .iter()
+        .find(|n| n.service == service && n.method == name)
+        .map(|n| n.why.clone());
     Method {
         resource: subject(&name, kind, resources),
         full_name: m.full_name().to_owned(),
@@ -303,6 +311,7 @@ fn method(
         long_running: long_running.map(|r| r.name().to_owned()),
         one_way,
         no_tool,
+        sensitive,
         request_id: request.get_field_by_name("request_id").is_some(),
         items: items(m),
         fields,

@@ -1,7 +1,8 @@
 //! What origincloudhq/mcp's `generator/tools.toml` says about methods that
 //! the API definitions don't: the changes that can't be undone
 //! (`[[one_way]]`), and the methods an agent isn't handed a tool for
-//! (`[[no_tool]]`), each with its reason. That table is the one list of
+//! (`[[no_tool]]`), and the methods whose output is secret material
+//! (`[[sensitive]]`), each with its reason. That table is the one list of
 //! one-way changes: the skills read it from the pinned commit of
 //! origincloudhq/mcp rather than keeping a copy.
 
@@ -18,6 +19,16 @@ pub struct Policy {
     pub no_tool: Vec<NoTool>,
     #[serde(default)]
     pub one_way: Vec<OneWay>,
+    #[serde(default)]
+    pub sensitive: Vec<Sensitive>,
+}
+
+/// A method whose output is secret material, such as a secret's payload.
+#[derive(Debug, Deserialize)]
+pub struct Sensitive {
+    pub service: String,
+    pub method: String,
+    pub why: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -59,6 +70,11 @@ mod tests {
             field = "volume.source_snapshot"
             why = "y"
 
+            [[sensitive]]
+            service = "secretmanager"
+            method = "AccessSecretVersion"
+            why = "Returns the payload, decrypted."
+
             [[one_way]]
             service = "pvs"
             method = "UpdateVolume"
@@ -73,5 +89,8 @@ mod tests {
             "A volume never shrinks back."
         );
         assert!(policy.no_tool.is_empty());
+        assert_eq!(policy.sensitive.len(), 1);
+        assert_eq!(policy.sensitive[0].method, "AccessSecretVersion");
+        assert_eq!(policy.sensitive[0].why, "Returns the payload, decrypted.");
     }
 }

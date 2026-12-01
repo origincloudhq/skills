@@ -179,10 +179,50 @@ fn method_notes(m: &Method, cli: bool) -> Vec<String> {
         (true, false) => notes.push("a retry with the same `request_id` is safe".to_owned()),
         _ => {}
     }
+    if let Some(why) = &m.sensitive {
+        let how = if cli {
+            "have the user run it, with `--out-file`, rather than reading the payload yourself"
+        } else {
+            "have the user call it rather than reading the payload yourself"
+        };
+        notes.push(format!(
+            "**sensitive**: {} Its output puts secret material into the conversation: {how}",
+            sentence(why)
+        ));
+    }
     if let Some(why) = &m.no_tool {
         notes.push(format!("no MCP tool: {why}"));
     }
     notes
+}
+
+/// A reason as a sentence: it ends with a period.
+fn sentence(text: &str) -> String {
+    let text = text.trim();
+    if text.ends_with(['.', '!', '?']) {
+        text.to_owned()
+    } else {
+        format!("{text}.")
+    }
+}
+
+/// The methods whose output is secret material, for the top of a file.
+fn sensitive(service: &Service, name: impl Fn(&Method) -> Option<String>) -> String {
+    let sensitive: Vec<&Method> = methods(service).filter(|m| m.sensitive.is_some()).collect();
+    if sensitive.is_empty() {
+        return String::new();
+    }
+    let mut out = String::from(
+        "## Sensitive output\n\nThese answer with secret material, which would then sit in the \
+         conversation: have the user run them rather than reading the output yourself.\n\n",
+    );
+    for m in sensitive {
+        let label = name(m).unwrap_or_else(|| format!("`{}`", m.name));
+        let why = m.sensitive.as_deref().unwrap_or_default();
+        let _ = writeln!(out, "- {label}: {}", sentence(why));
+    }
+    out.push('\n');
+    out
 }
 
 fn methods(service: &Service) -> impl Iterator<Item = &Method> {
@@ -252,6 +292,10 @@ pub fn origin(inputs: &Inputs, service: &Service, problems: &mut Problems) -> St
             }
         },
     ));
+
+    out.push_str(&sensitive(service, |m| {
+        command_of(m).map(|c| format!("`origin {}` (with `--out-file`)", c.path.join(" ")))
+    }));
 
     out.push_str("## Commands\n\n");
     let mut missing = Vec::new();
@@ -527,6 +571,7 @@ pub fn sdk(inputs: &Inputs, service: &Service, problems: &mut Problems) -> Strin
     out.push('\n');
 
     out.push_str(&ask_first(service, |_| None, |_, path| path.to_owned()));
+    out.push_str(&sensitive(service, |_| None));
 
     for i in &service.interfaces {
         let _ = writeln!(out, "## {}\n", i.name);
@@ -672,6 +717,7 @@ mod tests {
                 .map(|(f, c)| ((*f).to_owned(), (*c).to_owned()))
                 .collect(),
             no_tool: no_tool.map(str::to_owned),
+            sensitive: None,
             request_id: true,
             items: None,
             fields: vec![Field {
@@ -702,6 +748,19 @@ mod tests {
              A volume never shrinks back, and its larger size is charged; answers with an \
              operation: wait for it; its result is a `Volume`; a retry with the same \
              `request_id` is safe; requires `volume`"
+        );
+    }
+
+    #[test]
+    fn a_sensitive_method_says_to_have_the_user_run_it() {
+        let mut m = method(&[], None);
+        m.sensitive = Some("Returns a version's payload, decrypted".to_owned());
+        let sdk = sdk_notes(&m);
+        assert!(sdk.contains("**sensitive**: Returns a version's payload, decrypted. Its output puts secret material into the conversation: have the user call it"), "{sdk}");
+        let cli = method_notes(&m, true).join("\n");
+        assert!(
+            cli.contains("have the user run it, with `--out-file`"),
+            "{cli}"
         );
     }
 
