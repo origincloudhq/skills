@@ -680,15 +680,11 @@ pub fn service_of(path: &str) -> Option<&'static str> {
             .find(|(n, _)| *n == name)
             .map(|(_, service)| *service)
     };
-    collections
-        .iter()
-        .enumerate()
-        .rev()
-        .find_map(|(i, c)| {
-            i.checked_sub(1)
-                .and_then(|p| service(&format!("{}/{c}", collections[p])))
-                .or_else(|| service(c))
-        })
+    collections.iter().enumerate().rev().find_map(|(i, c)| {
+        i.checked_sub(1)
+            .and_then(|p| service(&format!("{}/{c}", collections[p])))
+            .or_else(|| service(c))
+    })
 }
 
 /// An operation as the API shows it: its result only once it is done.
