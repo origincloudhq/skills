@@ -12,6 +12,7 @@ These delete something or can't be undone: show the user what will change and wa
 
 - `origin kms delete-grant`: deletes for good.
 - `origin kms delete-key`: deletes for good.
+- `origin kms retire-encryption-context`: A ciphertext made under the context never decrypts again, wherever a copy of it is kept.
 
 ## Commands
 
@@ -162,7 +163,9 @@ origin kms retire-encryption-context --key <KEY> --encryption-context <KEY=VALUE
 
 Also: `--project <PROJECT>`, `--region <REGION>`, `--request-id <REQUEST_ID>`
 
+- **ask first**: A ciphertext made under the context never decrypts again, wherever a copy of it is kept.
 - `--request-id` makes a retry safe
+- refuses without `--yes`; pass it only after the user agreed
 
 ### `origin kms encrypt`
 

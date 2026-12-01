@@ -19,6 +19,7 @@ These delete something or can't be undone: show the user what will change and wa
 
 - `DeleteGrant`: deletes for good.
 - `DeleteKey`: deletes for good.
+- `RetireEncryptionContext`: A ciphertext made under the context never decrypts again, wherever a copy of it is kept.
 
 ## GrantService
 
@@ -57,7 +58,7 @@ Keys and the operations made with them.
 | `DeleteKey` (`DeleteKeyRequest`) | `delete_key` | `DeleteKey` | `deleteKey` | Deletes a key: it becomes `DELETED` at once, refuses every operation but GetPublicKey, and its material is destroyed at `purge_time`, after `destroy_delay`. **ask first**: deletes for good; a retry with the same `request_id` is safe; requires `name` |
 | `UndeleteKey` (`UndeleteKeyRequest`) | `undelete_key` | `UndeleteKey` | `undeleteKey` | Restores a deleted key whose material isn't destroyed yet: it becomes `DISABLED`, to be enabled with UpdateKey. a retry with the same `request_id` is safe; requires `name` |
 | `RotateKey` (`RotateKeyRequest`) | `rotate_key` | `RotateKey` | `rotateKey` | Adds a new version to a key and makes it the primary: new ciphertexts and signatures use it, and every earlier version still decrypts and its public key stays readable. a retry with the same `request_id` is safe; requires `name` |
-| `RetireEncryptionContext` (`RetireEncryptionContextRequest`) | `retire_encryption_context` | `RetireEncryptionContext` | `retireEncryptionContext` | Retires an encryption context on a key the platform manages, for good: from then on every zone refuses Encrypt, Decrypt and GenerateDataKey under exactly that context, and the making, renewal and use of a grant constrained to it, each with `FORBIDDEN`. a retry with the same `request_id` is safe; requires `name`, `encryption_context` |
+| `RetireEncryptionContext` (`RetireEncryptionContextRequest`) | `retire_encryption_context` | `RetireEncryptionContext` | `retireEncryptionContext` | Retires an encryption context on a key the platform manages, for good: from then on every zone refuses Encrypt, Decrypt and GenerateDataKey under exactly that context, and the making, renewal and use of a grant constrained to it, each with `FORBIDDEN`. **ask first**: A ciphertext made under the context never decrypts again, wherever a copy of it is kept; a retry with the same `request_id` is safe; requires `name`, `encryption_context` |
 | `Encrypt` (`EncryptRequest`) | `encrypt` | `Encrypt` | `encrypt` | Encrypts up to 64 KiB with an `ENCRYPT_DECRYPT` key's primary version, bound to the encryption context. requires `name`, `plaintext` |
 | `Decrypt` (`DecryptRequest`) | `decrypt` | `Decrypt` | `decrypt` | Decrypts a ciphertext Encrypt or GenerateDataKey made with this key, given the same encryption context. requires `name`, `ciphertext` |
 | `GenerateDataKey` (`GenerateDataKeyRequest`) | `generate_data_key` | `GenerateDataKey` | `generateDataKey` | Returns a new random 256-bit data key, in plaintext and encrypted under an `ENCRYPT_DECRYPT` key's primary version with the encryption context. requires `name` |

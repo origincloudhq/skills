@@ -56,6 +56,7 @@ These delete something or can't be undone: show the user what will change and wa
 - `DeleteSecurityGroupRule`: deletes for good.
 - `DeleteSubnet`: deletes for good.
 - `DeleteVpc`: deletes for good.
+- `RotateVpnConnectionKey`: The previous preshared key stops working at once, and the new one is shown only in the answer.
 - `DeleteVpnConnection`: deletes for good.
 - `DeleteVpnGateway`: deletes for good.
 
@@ -410,7 +411,7 @@ VPN connections: a site-to-site VPN tunnel between a VPN gateway, a VPC's end, a
 | `ListVpnConnections` (`ListVpnConnectionsRequest`) | `list_vpn_connections`, `all_vpn_connections` | `ListVpnConnections`, `AllVpnConnections` | `listVpnConnections`, `allVpnConnections` | Lists the VPN connections in a zone, oldest first. requires `parent` |
 | `CreateVpnConnection` (`CreateVpnConnectionRequest`) | `create_vpn_connection` | `CreateVpnConnection` | `createVpnConnection` | Creates a VPN connection between a VPN gateway of the zone and a customer gateway of the same project, in the zone's region, ended on a floating IP of the same project and zone that has no association and that no NAT gateway or other VPN connection holds. answers with an operation: wait for it; its result is a `VpnConnection`; a retry with the same `request_id` is safe; requires `parent`, `vpn_connection` |
 | `UpdateVpnConnection` (`UpdateVpnConnectionRequest`) | `update_vpn_connection` | `UpdateVpnConnection` | `updateVpnConnection` | Changes a VPN connection's remote prefixes, IPsec profile and tags. answers with an operation: wait for it; its result is a `VpnConnection`; a retry with the same `request_id` is safe; requires `vpn_connection`, `update_mask` |
-| `RotateVpnConnectionKey` (`RotateVpnConnectionKeyRequest`) | `rotate_vpn_connection_key` | `RotateVpnConnectionKey` | `rotateVpnConnectionKey` | Replaces a VPN connection's preshared key with a newly generated one and, on a `WIREGUARD` connection, the gateway side's key pair, so its `wireguard_public_key` changes too. answers with an operation: wait for it; its result is a `VpnConnection`; a retry with the same `request_id` is safe; requires `name` |
+| `RotateVpnConnectionKey` (`RotateVpnConnectionKeyRequest`) | `rotate_vpn_connection_key` | `RotateVpnConnectionKey` | `rotateVpnConnectionKey` | Replaces a VPN connection's preshared key with a newly generated one and, on a `WIREGUARD` connection, the gateway side's key pair, so its `wireguard_public_key` changes too. **ask first**: The previous preshared key stops working at once, and the new one is shown only in the answer; answers with an operation: wait for it; its result is a `VpnConnection`; a retry with the same `request_id` is safe; requires `name` |
 | `DeleteVpnConnection` (`DeleteVpnConnectionRequest`) | `delete_vpn_connection` | `DeleteVpnConnection` | `deleteVpnConnection` | Deletes a VPN connection. **ask first**: deletes for good; answers with an operation: wait for it; its result is a `Empty`; a retry with the same `request_id` is safe; requires `name` |
 
 ## VpnGatewayService

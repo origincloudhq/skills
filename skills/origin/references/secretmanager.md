@@ -10,6 +10,7 @@ Commands: `origin secretmanager <command>`. Add `--output json` to every command
 These delete something or can't be undone: show the user what will change and wait for their yes.
 
 - `origin secretmanager delete-secret`: deletes for good.
+- `origin secretmanager destroy-secret-version`: The version's payload is destroyed at once; nothing can read it again.
 
 ## Sensitive output
 
@@ -167,7 +168,9 @@ origin secretmanager destroy-secret-version --version <VERSION>
 
 Also: `--project <PROJECT>`, `--region <REGION>`, `--secret <SECRET>`, `--request-id <REQUEST_ID>`
 
+- **ask first**: The version's payload is destroyed at once; nothing can read it again.
 - `--request-id` makes a retry safe
+- refuses without `--yes`; pass it only after the user agreed
 
 ## Resources
 

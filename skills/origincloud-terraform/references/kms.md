@@ -11,6 +11,7 @@ These delete something or can't be undone: show the user what will change and wa
 
 - `origincloud_kms_grant` destroyed or replaced: deletes for good.
 - `origincloud_kms_key` destroyed or replaced: deletes for good.
+- `RetireEncryptionContext`: A ciphertext made under the context never decrypts again, wherever a copy of it is kept.
 
 ## Types
 
