@@ -380,7 +380,8 @@ mod tests {
         let (pool, fds) = api::compile(dir.path(), fixtures()).unwrap();
         let comments = docs::Comments::new(&fds);
         let policy: policy::Policy = toml::from_str(
-            "[[one_way]]\nservice = \"keys\"\nmethod = \"LengthenKey\"\nfield = \"bits\"\nconsequence = \"A key never gets shorter.\"\n",
+            "[[one_way]]\nservice = \"keys\"\nmethod = \"LengthenKey\"\nfield = \"bits\"\nconsequence = \"A key never gets shorter.\"\n\
+             [[sensitive]]\nservice = \"keys\"\nmethod = \"GetKey\"\nwhy = \"Returns the key material.\"\n",
         )
         .unwrap();
         let services = vec![model::service(
@@ -449,6 +450,25 @@ mod tests {
         assert_eq!(
             lengthen.resource.as_deref(),
             Some("keys.origincloudapis.eu/Key")
+        );
+    }
+
+    #[test]
+    fn a_sensitive_method_is_marked_in_every_reference() {
+        let f = fixture();
+        let get = f.services[0].interfaces[0]
+            .methods
+            .iter()
+            .find(|m| m.name == "GetKey")
+            .unwrap();
+        assert_eq!(get.sensitive.as_deref(), Some("Returns the key material."));
+        let sdks = BTreeMap::new();
+        let mut problems = Vec::new();
+        let text = render::origin(&inputs(&f, &sdks, "other"), &f.services[0], &mut problems);
+        assert!(text.contains("## Sensitive output"), "{text}");
+        assert!(
+            text.contains("- **sensitive**: Returns the key material. Its output puts secret material into the conversation: have the user run it, with `--out-file`"),
+            "{text}"
         );
     }
 
