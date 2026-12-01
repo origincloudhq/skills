@@ -11,6 +11,12 @@ These delete something or can't be undone: show the user what will change and wa
 
 - `origin secretmanager delete-secret`: deletes for good.
 
+## Sensitive output
+
+These answer with secret material, which would then sit in the conversation: have the user run them rather than reading the output yourself.
+
+- `origin secretmanager access-secret-version` (with `--out-file`): It returns a secret's plaintext into the conversation, where the model and anything reading the conversation can see it.
+
 ## Commands
 
 ### `origin secretmanager get-secret`
@@ -104,6 +110,8 @@ origin secretmanager access-secret-version --version <VERSION>
 ```
 
 Also: `--project <PROJECT>`, `--region <REGION>`, `--secret <SECRET>`, `--out-file <PATH>`, `--overwrite`
+
+- **sensitive**: It returns a secret's plaintext into the conversation, where the model and anything reading the conversation can see it. Its output puts secret material into the conversation: have the user run it, with `--out-file`, rather than reading the payload yourself
 
 ### `origin secretmanager get-secret-version`
 

@@ -161,9 +161,10 @@ fn method_notes(m: &Method, cli: bool) -> Vec<String> {
         notes.push("**ask first**: deletes for good".to_owned());
     }
     for (field, consequence) in &m.one_way {
-        notes.push(format!(
-            "**ask first** when changing `{field}`: {consequence}"
-        ));
+        notes.push(match field {
+            Some(field) => format!("**ask first** when changing `{field}`: {consequence}"),
+            None => format!("**ask first**: {consequence}"),
+        });
     }
     match (&m.long_running, cli) {
         (Some(result), true) => notes.push(format!(
@@ -249,11 +250,14 @@ fn ask_first(
             let _ = writeln!(out, "- {label}: deletes for good.");
         }
         for (path, consequence) in &m.one_way {
-            let _ = writeln!(
-                out,
-                "- {label}, changing `{}`: {consequence}",
-                field(m, path)
-            );
+            let _ = match path {
+                Some(path) => writeln!(
+                    out,
+                    "- {label}, changing `{}`: {consequence}",
+                    field(m, path)
+                ),
+                None => writeln!(out, "- {label}: {consequence}"),
+            };
         }
     }
     out.push('\n');
@@ -702,7 +706,7 @@ pub fn reference_map(services: &[Service], workflows: &[String]) -> String {
 mod tests {
     use super::*;
 
-    fn method(one_way: &[(&str, &str)], no_tool: Option<&str>) -> Method {
+    fn method(one_way: &[(Option<&str>, &str)], no_tool: Option<&str>) -> Method {
         Method {
             name: "UpdateVolume".to_owned(),
             full_name: "origincloud.pvs.v1beta1.VolumeService.UpdateVolume".to_owned(),
@@ -714,7 +718,7 @@ mod tests {
             delete: false,
             one_way: one_way
                 .iter()
-                .map(|(f, c)| ((*f).to_owned(), (*c).to_owned()))
+                .map(|(f, c)| (f.map(str::to_owned), (*c).to_owned()))
                 .collect(),
             no_tool: no_tool.map(str::to_owned),
             sensitive: None,
@@ -737,7 +741,7 @@ mod tests {
     fn a_consequence_is_not_followed_by_a_semicolon() {
         let m = method(
             &[(
-                "volume.size_gib",
+                Some("volume.size_gib"),
                 "A volume never shrinks back, and its larger size is charged.",
             )],
             None,
@@ -749,6 +753,14 @@ mod tests {
              operation: wait for it; its result is a `Volume`; a retry with the same \
              `request_id` is safe; requires `volume`"
         );
+    }
+
+    #[test]
+    fn a_whole_call_can_be_one_way() {
+        let m = method(&[(None, "Nothing can read the payload again.")], None);
+        assert!(m.destructive());
+        let cli = method_notes(&m, true);
+        assert_eq!(cli[0], "**ask first**: Nothing can read the payload again.");
     }
 
     #[test]

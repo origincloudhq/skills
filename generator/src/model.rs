@@ -81,8 +81,9 @@ pub struct Method {
     /// A delete: it removes something for good.
     pub delete: bool,
     /// The changes of it that can't be undone, from origincloudhq/mcp's
-    /// `[[one_way]]` list: (request field, consequence).
-    pub one_way: Vec<(String, String)>,
+    /// `[[one_way]]` list: (request field, consequence), with no field when
+    /// the whole call can't be undone.
+    pub one_way: Vec<(Option<String>, String)>,
     /// The method has no MCP tool, with the reason, from origincloudhq/mcp's
     /// `[[no_tool]]` list: such as a method answering with a credential.
     pub no_tool: Option<String>,

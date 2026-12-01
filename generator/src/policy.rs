@@ -42,8 +42,9 @@ pub struct NoTool {
 pub struct OneWay {
     pub service: String,
     pub method: String,
-    /// A path from the request, such as `volume.size_gib`.
-    pub field: String,
+    /// A path from the request, such as `volume.size_gib`; none when the
+    /// whole call can't be undone, such as `DestroySecretVersion`.
+    pub field: Option<String>,
     /// What can't be undone.
     pub consequence: String,
 }
@@ -80,10 +81,18 @@ mod tests {
             method = "UpdateVolume"
             field = "volume.size_gib"
             consequence = "A volume never shrinks back."
+
+            [[one_way]]
+            service = "secretmanager"
+            method = "DestroySecretVersion"
+            verb = "destroy"
+            consequence = "Nothing can read the payload again."
             "#,
         )
         .unwrap();
-        assert_eq!(policy.one_way.len(), 1);
+        assert_eq!(policy.one_way.len(), 2);
+        assert_eq!(policy.one_way[0].field.as_deref(), Some("volume.size_gib"));
+        assert_eq!(policy.one_way[1].field, None);
         assert_eq!(
             policy.one_way[0].consequence,
             "A volume never shrinks back."

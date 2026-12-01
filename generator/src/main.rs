@@ -445,7 +445,10 @@ mod tests {
         let lengthen = methods.iter().find(|m| m.name == "LengthenKey").unwrap();
         assert_eq!(
             lengthen.one_way,
-            [("bits".to_owned(), "A key never gets shorter.".to_owned())]
+            [(
+                Some("bits".to_owned()),
+                "A key never gets shorter.".to_owned()
+            )]
         );
         assert_eq!(
             lengthen.resource.as_deref(),

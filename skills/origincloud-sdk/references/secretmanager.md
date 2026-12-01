@@ -18,6 +18,12 @@ These delete something or can't be undone: show the user what will change and wa
 
 - `DeleteSecret`: deletes for good.
 
+## Sensitive output
+
+These answer with secret material, which would then sit in the conversation: have the user run them rather than reading the output yourself.
+
+- `AccessSecretVersion`: It returns a secret's plaintext into the conversation, where the model and anything reading the conversation can see it.
+
 ## SecretManagerService
 
 Secrets, their versions, and the access to a version's payload.
@@ -37,7 +43,7 @@ Secrets, their versions, and the access to a version's payload.
 | `DeleteSecret` (`DeleteSecretRequest`) | `delete_secret` | `DeleteSecret` | `deleteSecret` | Deletes a secret. **ask first**: deletes for good; a retry with the same `request_id` is safe; requires `name` |
 | `RestoreSecret` (`RestoreSecretRequest`) | `restore_secret` | `RestoreSecret` | `restoreSecret` | Restores a deleted secret whose `expire_time` hasn't passed: it becomes `ACTIVE` again, with every version in the state it had. a retry with the same `request_id` is safe; requires `name` |
 | `AddSecretVersion` (`AddSecretVersionRequest`) | `add_secret_version` | `AddSecretVersion` | `addSecretVersion` | Adds a version holding `payload` to a secret, `ENABLED`, numbered one above the secret's newest version. a retry with the same `request_id` is safe; requires `parent`, `payload` |
-| `AccessSecretVersion` (`AccessSecretVersionRequest`) | `access_secret_version` | `AccessSecretVersion` | `accessSecretVersion` | Returns a version's payload, decrypted. requires `name` |
+| `AccessSecretVersion` (`AccessSecretVersionRequest`) | `access_secret_version` | `AccessSecretVersion` | `accessSecretVersion` | Returns a version's payload, decrypted. **sensitive**: It returns a secret's plaintext into the conversation, where the model and anything reading the conversation can see it. Its output puts secret material into the conversation: have the user call it rather than reading the payload yourself; requires `name` |
 | `GetSecretVersion` (`GetSecretVersionRequest`) | `get_secret_version` | `GetSecretVersion` | `getSecretVersion` | Returns a version, without its payload. requires `name` |
 | `ListSecretVersions` (`ListSecretVersionsRequest`) | `list_secret_versions`, `all_secret_versions` | `ListSecretVersions`, `AllSecretVersions` | `listSecretVersions`, `allSecretVersions` | Lists a secret's versions, newest first, without their payloads. requires `parent` |
 | `DisableSecretVersion` (`DisableSecretVersionRequest`) | `disable_secret_version` | `DisableSecretVersion` | `disableSecretVersion` | Disables a version: AccessSecretVersion refuses it with `CONFLICT`, and `latest` skips it, until it is enabled again. a retry with the same `request_id` is safe; requires `name` |
