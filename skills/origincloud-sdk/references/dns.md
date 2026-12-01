@@ -21,6 +21,7 @@ These delete something or can't be undone: show the user what will change and wa
 
 - `DeleteHostedZone`: deletes for good.
 - `DeleteRecordSet`: deletes for good.
+- `BatchChangeRecordSets`: Its deletions remove record sets, as DeleteRecordSet does, and their records are gone.
 - `DeleteVpcAttachment`: deletes for good.
 
 ## HostedZoneService
@@ -59,7 +60,7 @@ Record sets: every record of one name and type in a hosted zone.
 | `CreateRecordSet` (`CreateRecordSetRequest`) | `create_record_set` | `CreateRecordSet` | `createRecordSet` | Creates a record set. a retry with the same `request_id` is safe; requires `parent`, `record_set` |
 | `UpdateRecordSet` (`UpdateRecordSetRequest`) | `update_record_set` | `UpdateRecordSet` | `updateRecordSet` | Replaces a record set's TTL or what it answers with: `ttl`, `basic` or `alias`, or `*`. a retry with the same `request_id` is safe; requires `record_set`, `update_mask` |
 | `DeleteRecordSet` (`DeleteRecordSetRequest`) | `delete_record_set` | `DeleteRecordSet` | `deleteRecordSet` | Deletes a record set. **ask first**: deletes for good; a retry with the same `request_id` is safe; requires `name` |
-| `BatchChangeRecordSets` (`BatchChangeRecordSetsRequest`) | `batch_change_record_sets` | `BatchChangeRecordSets` | `batchChangeRecordSets` | Deletes, replaces and creates record sets of one zone together, all or none. a retry with the same `request_id` is safe; requires `parent` |
+| `BatchChangeRecordSets` (`BatchChangeRecordSetsRequest`) | `batch_change_record_sets` | `BatchChangeRecordSets` | `batchChangeRecordSets` | Deletes, replaces and creates record sets of one zone together, all or none. **ask first**: Its deletions remove record sets, as DeleteRecordSet does, and their records are gone; a retry with the same `request_id` is safe; requires `parent` |
 
 ## VpcAttachmentService
 

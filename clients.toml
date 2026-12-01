@@ -7,7 +7,7 @@
 # [[no_tool]] list says which methods an agent isn't handed. API_REVISION
 # is the API revision this commit was generated from.
 [mcp]
-revision = "8d178bdb0e58696bf8e369e2d6c19b0c8bffacb4"
+revision = "69453ac251d9e69f45d508833d4c8aef9c8d7031"
 
 # The `origin` CLI release the `origin` skill describes. `commands` is where
 # its command tree comes from: "release" for the commands.json the release

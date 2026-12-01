@@ -17,6 +17,7 @@
 These delete something or can't be undone: show the user what will change and wait for their yes.
 
 - `DeleteSecret`: deletes for good.
+- `DestroySecretVersion`: The version's payload is destroyed at once; nothing can read it again.
 
 ## Sensitive output
 
@@ -48,7 +49,7 @@ Secrets, their versions, and the access to a version's payload.
 | `ListSecretVersions` (`ListSecretVersionsRequest`) | `list_secret_versions`, `all_secret_versions` | `ListSecretVersions`, `AllSecretVersions` | `listSecretVersions`, `allSecretVersions` | Lists a secret's versions, newest first, without their payloads. requires `parent` |
 | `DisableSecretVersion` (`DisableSecretVersionRequest`) | `disable_secret_version` | `DisableSecretVersion` | `disableSecretVersion` | Disables a version: AccessSecretVersion refuses it with `CONFLICT`, and `latest` skips it, until it is enabled again. a retry with the same `request_id` is safe; requires `name` |
 | `EnableSecretVersion` (`EnableSecretVersionRequest`) | `enable_secret_version` | `EnableSecretVersion` | `enableSecretVersion` | Enables a disabled version again. a retry with the same `request_id` is safe; requires `name` |
-| `DestroySecretVersion` (`DestroySecretVersionRequest`) | `destroy_secret_version` | `DestroySecretVersion` | `destroySecretVersion` | Destroys a version's payload at once and for good: the version becomes `DELETED`, nothing can read its payload again, and its number is never given to another version. a retry with the same `request_id` is safe; requires `name` |
+| `DestroySecretVersion` (`DestroySecretVersionRequest`) | `destroy_secret_version` | `DestroySecretVersion` | `destroySecretVersion` | Destroys a version's payload at once and for good: the version becomes `DELETED`, nothing can read its payload again, and its number is never given to another version. **ask first**: The version's payload is destroyed at once; nothing can read it again; a retry with the same `request_id` is safe; requires `name` |
 
 Field names: Rust uses the proto names (`size_gib`), Go protoc-gen-go's (`SizeGib`), TypeScript the JSON names (`sizeGib`).
 

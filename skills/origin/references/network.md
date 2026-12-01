@@ -49,6 +49,7 @@ These delete something or can't be undone: show the user what will change and wa
 - `origin network delete-security-group-rule`: deletes for good.
 - `origin network delete-subnet`: deletes for good.
 - `origin network delete-vpc`: deletes for good.
+- `RotateVpnConnectionKey`: The previous preshared key stops working at once, and the new one is shown only in the answer.
 - `origin network delete-vpn-connection`: deletes for good.
 - `origin network delete-vpn-gateway`: deletes for good.
 

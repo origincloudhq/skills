@@ -13,6 +13,7 @@ These delete something or can't be undone: show the user what will change and wa
 
 - `origincloud_dns_hosted_zone` destroyed or replaced: deletes for good.
 - `origincloud_dns_record_set` destroyed or replaced: deletes for good.
+- `origincloud_dns_record_set`: Its deletions remove record sets, as DeleteRecordSet does, and their records are gone.
 - `origincloud_dns_vpc_attachment` destroyed or replaced: deletes for good.
 
 ## Types

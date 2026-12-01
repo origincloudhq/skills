@@ -48,6 +48,7 @@ These delete something or can't be undone: show the user what will change and wa
 - `origincloud_network_security_group_rule` destroyed or replaced: deletes for good.
 - `origincloud_network_subnet` destroyed or replaced: deletes for good.
 - `origincloud_network_vpc` destroyed or replaced: deletes for good.
+- `origincloud_network_vpn_connection`: The previous preshared key stops working at once, and the new one is shown only in the answer.
 - `origincloud_network_vpn_connection` destroyed or replaced: deletes for good.
 - `origincloud_network_vpn_gateway` destroyed or replaced: deletes for good.
 

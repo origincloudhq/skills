@@ -14,6 +14,7 @@ These delete something or can't be undone: show the user what will change and wa
 
 - `origin dns delete-hosted-zone`: deletes for good.
 - `origin dns delete-record-set`: deletes for good.
+- `origin dns batch-change-record-sets`: Its deletions remove record sets, as DeleteRecordSet does, and their records are gone.
 - `origin dns delete-vpc-attachment`: deletes for good.
 
 ## Commands
@@ -154,7 +155,9 @@ origin dns batch-change-record-sets --hosted-zone <HOSTED_ZONE>
 
 Also: `--project <PROJECT>`, `--deletion <NAME> ...`, `--updates-json <JSON>`, `--creations-json <JSON>`, `--request-id <REQUEST_ID>`
 
+- **ask first**: Its deletions remove record sets, as DeleteRecordSet does, and their records are gone.
 - `--request-id` makes a retry safe
+- refuses without `--yes`; pass it only after the user agreed
 
 ### `origin dns get-vpc-attachment`
 
