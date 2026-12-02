@@ -26,5 +26,5 @@ version = "0.45.0"
 # (v{version}) in origincloudhq/sdk-rust, sdk-go and sdk-typescript.
 [sdk]
 rust = "0.81.0"
-go = "0.84.0"
-typescript = "0.84.1"
+go = "0.85.0"
+typescript = "0.85.0"
