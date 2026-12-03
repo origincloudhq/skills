@@ -15,7 +15,9 @@
 #   scripts/generate.sh --check   # check the checked-in files are current
 #
 # Both modes then check that every service of the API has a reference in
-# every skill (scripts/coverage.sh).
+# every skill (scripts/coverage.sh). --check also checks that the evals'
+# fake API (evals/fake-api) maps every resource name pattern of the API to
+# its service.
 #
 # Needs cargo, git, curl, OpenTofu or Terraform (TF picks one; tofu is
 # preferred) and network access.
@@ -144,3 +146,6 @@ if [[ "${failed}" -eq 1 ]]; then
 fi
 echo "ok - the generated files are current (origincloudhq/api@${revision:0:12})"
 "${ROOT}/scripts/coverage.sh" "${in}/api"
+# The evals' fake API knows the service of every resource name of this API.
+(cd "${ROOT}" && ORIGINCLOUD_API_DIR="${in}/api" cargo test --quiet --locked \
+  -p origincloud-skills-fake-api every_api_pattern -- --ignored)
