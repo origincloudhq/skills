@@ -208,7 +208,8 @@ specification check.
 
 ```sh
 scripts/generate.sh            # generate the references and SKILL.md parts again
-scripts/generate.sh --check    # check they are current, and every service has a reference in every skill
+scripts/generate.sh --check    # check they are current, every service has a reference in every skill,
+                               # and the evals' fake API knows every resource name pattern
 scripts/update.sh              # move to the newest API and client releases, and generate
 gh skill publish --dry-run     # check every skill against the Agent Skills specification
 cargo fmt --check

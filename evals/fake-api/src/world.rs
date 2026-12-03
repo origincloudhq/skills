@@ -593,8 +593,9 @@ impl State {
 }
 
 /// The service of each collection of the API's resource names, such as
-/// `volumes` in `projects/{project}/zones/{zone}/volumes/{volume}`: a test
-/// checks it against the names the references give. A collection whose
+/// `volumes` in `projects/{project}/zones/{zone}/volumes/{volume}`: tests
+/// check it against the names the references give and the patterns the API
+/// declares. A collection whose
 /// name two services use, such as `keys`, is listed with its parent,
 /// `serviceAccounts/keys`, for the service that isn't the bare name's.
 const COLLECTIONS: &[(&str, &str)] = &[
@@ -637,6 +638,8 @@ const COLLECTIONS: &[(&str, &str)] = &[
     ("dnsPolicyAssociations", "network"),
     ("floatingIps", "network"),
     ("internetGateways", "network"),
+    ("listeners", "network"),
+    ("loadBalancers", "network"),
     ("natGateways", "network"),
     ("networkInterfaces", "network"),
     ("resolverPolicies", "network"),
@@ -648,6 +651,8 @@ const COLLECTIONS: &[(&str, &str)] = &[
     ("securityGroupAssociations", "network"),
     ("securityGroups", "network"),
     ("subnets", "network"),
+    ("targetGroups", "network"),
+    ("targets", "network"),
     ("vpcs", "network"),
     ("vpnConnections", "network"),
     ("vpnGateways", "network"),
@@ -1185,6 +1190,70 @@ mod tests {
             Some("resourcemanager")
         );
         assert_eq!(service_of("/nothing"), None);
+    }
+
+    /// Every pattern of every `google.api.resource` and
+    /// `resource_definition` in the API's definitions is the service's of the
+    /// package declaring it. The definitions aren't checked in:
+    /// scripts/generate.sh --check runs this on its checkout of them.
+    #[test]
+    #[ignore = "needs ORIGINCLOUD_API_DIR, a checkout of origincloudhq/api: scripts/generate.sh --check runs it"]
+    fn every_api_pattern_names_its_service() {
+        let api = std::env::var("ORIGINCLOUD_API_DIR").expect("ORIGINCLOUD_API_DIR is set");
+        let package = Regex::new(r"(?m)^package origincloud\.([a-z0-9]+)\.").unwrap();
+        let option =
+            Regex::new(r"(?m)^\s*option\s*\(google\.api\.resource(_definition)?\)").unwrap();
+        let block = Regex::new(
+            r"(?ms)^\s*option\s*\(google\.api\.resource(?:_definition)?\)\s*=\s*\{(.*?)\};",
+        )
+        .unwrap();
+        let pattern = Regex::new(r#"\bpattern:\s*"([^"]+)""#).unwrap();
+        let variable = Regex::new(r"\{[a-z0-9_]+\}").unwrap();
+
+        let mut dirs = vec![std::path::Path::new(&api).join("origincloud")];
+        let mut checked = 0;
+        let mut wrong = Vec::new();
+        while let Some(dir) = dirs.pop() {
+            for entry in std::fs::read_dir(&dir).unwrap() {
+                let file = entry.unwrap().path();
+                if file.is_dir() {
+                    dirs.push(file);
+                    continue;
+                }
+                if file.extension().is_none_or(|e| e != "proto") {
+                    continue;
+                }
+                let text = std::fs::read_to_string(&file).unwrap();
+                let blocks: Vec<_> = block.captures_iter(&text).collect();
+                // A resource written in a form not read here must not pass
+                // unchecked.
+                assert_eq!(
+                    blocks.len(),
+                    option.find_iter(&text).count(),
+                    "unread resource in {}",
+                    file.display()
+                );
+                for resource in blocks {
+                    let service = &package.captures(&text).expect("an API package")[1];
+                    let patterns: Vec<_> = pattern.captures_iter(&resource[1]).collect();
+                    assert!(!patterns.is_empty(), "no pattern in {}", file.display());
+                    for p in patterns {
+                        let name = variable.replace_all(&p[1], "x");
+                        let got = service_of(&format!("/v1beta1/{name}"));
+                        if got != Some(service) {
+                            wrong.push(format!("{}: want {service}, got {got:?}", &p[1]));
+                        }
+                        checked += 1;
+                    }
+                }
+            }
+        }
+        assert!(
+            wrong.is_empty(),
+            "COLLECTIONS maps these patterns to the wrong service:\n{}",
+            wrong.join("\n")
+        );
+        assert!(checked > 40, "only {checked} patterns in {api}");
     }
 
     #[test]
