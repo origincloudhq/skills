@@ -229,8 +229,8 @@ read `--help`. The codes and what to do about them:
 <https://docs.origincloud.eu/docs/platform/reference/errors/index.html.md>.
 
 **Credentials.** Don't run `origin id token` or print
-`ORIGINCLOUD_CLIENT_SECRET`, `ORIGINCLOUD_ACCESS_TOKEN` or a key pair's
-`privateKey`. A user who needs a token for their own tool runs
+`ORIGINCLOUD_ACCESS_TOKEN`, the file `ORIGINCLOUD_CREDENTIALS_FILE` names, or
+a key pair's `privateKey`. A user who needs a token for their own tool runs
 `origin id token --as-header --raw` themselves, inline:
 `curl -H "$(origin id token --as-header --raw)" …`.
 
