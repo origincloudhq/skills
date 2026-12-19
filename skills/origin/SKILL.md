@@ -4,8 +4,9 @@ description: >-
   Use Origin Cloud (origincloud.eu) through its `origin` command-line
   interface: read and change instances, volumes and snapshots, VPCs,
   subnets, security groups and their rules, floating IPs, internet and NAT
-  gateways, images and key pairs, DNS zones and records, service accounts
-  and role bindings, projects, costs and usage, and support cases. Use
+  gateways, images and key pairs, DNS zones and records, buckets and their
+  objects (`origin s3`), service accounts and role bindings, projects, costs
+  and usage, and support cases. Use
   whenever a task runs `origin`, names an Origin Cloud resource
   (`projects/…/zones/…`) or asks to launch, resize, open, grant, delete or
   check something on Origin Cloud; also for `origin id login` and the
@@ -265,7 +266,7 @@ and the checks the commands alone don't show.
 | kubernetes | [references/kubernetes.md](references/kubernetes.md) | clusters, nodePools |
 | location | [references/location.md](references/location.md) | regions, zones |
 | network | [references/network.md](references/network.md), [workflows](references/network-workflows.md) | acls, aclAssociations, aclRules, customerGateways, floatingIps, floatingIpAssociations, internetGateways, natGateways, networkInterfaces, networkLoadBalancers, listeners, networkLoadBalancerSecurityGroupAssociations, resolverPolicies, resolverPolicyAssociations, routes, routeTables, routeTableAssociations, securityGroups, securityGroupAssociations, securityGroupRules, subnets, targetGroups, targets, vpcs, vpcEndpoints, vpnConnections, vpnGateways |
-| objectstorage | [references/objectstorage.md](references/objectstorage.md) | buckets |
+| objectstorage | [references/objectstorage.md](references/objectstorage.md), [workflows](references/objectstorage-workflows.md) | buckets |
 | observability | [references/observability.md](references/observability.md) | — |
 | pvs | [references/pvs.md](references/pvs.md), [workflows](references/pvs-workflows.md) | snapshots, storageClasses, volumes |
 | resourcemanager | [references/resourcemanager.md](references/resourcemanager.md) | organizations, projects, organizationQuotas, projectQuotas |
