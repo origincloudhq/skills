@@ -295,9 +295,17 @@ impl State {
 
     /// The resources in a collection, `-` in the parent matching any id;
     /// a query parameter that names one of their fields keeps those whose
-    /// field has that value.
+    /// field has that value. An organization's role bindings include its
+    /// projects', and `project` keeps those of one project: a binding's
+    /// parent is in its name, not in a field.
     fn list(&self, collection: &str, query: &[(String, String)]) -> Answer {
         let pattern: Vec<&str> = collection.split('/').collect();
+        let organization = match pattern[..] {
+            ["organizations", id, "roleBindings"] => Some(format!(
+                "//resourcemanager.origincloudapis.eu/organizations/{id}"
+            )),
+            _ => None,
+        };
         let key = list_field(collection);
         let filters: Vec<&(String, String)> = query
             .iter()
@@ -320,14 +328,27 @@ impl State {
             .iter()
             .filter(|(name, _)| {
                 let segments: Vec<&str> = name.split('/').collect();
-                segments.len() == pattern.len() + 1
+                let own = segments.len() == pattern.len() + 1
                     && pattern
                         .iter()
                         .zip(&segments)
-                        .all(|(p, s)| *p == "-" || p == s)
+                        .all(|(p, s)| *p == "-" || p == s);
+                own || match (&organization, &segments[..]) {
+                    (Some(organization), ["projects", project, "roleBindings", _]) => {
+                        self.resources
+                            .get(&format!("projects/{project}"))
+                            .and_then(|p| p.get("organization"))
+                            .and_then(Value::as_str)
+                            == Some(organization)
+                    }
+                    _ => false,
+                }
             })
-            .filter(|(_, r)| {
+            .filter(|(name, r)| {
                 filters.iter().all(|(k, v)| match r.get(k) {
+                    _ if organization.is_some() && k == "project" => {
+                        relative(v).is_some_and(|p| name.starts_with(&format!("{p}/")))
+                    }
                     Some(Value::String(s)) => s == v,
                     // A binding limited to no project isn't one of a
                     // project's, nor is an attachment of another volume.
@@ -542,11 +563,7 @@ impl State {
             }
         }
         if collection.ends_with("/roleBindings") {
-            let held = |r: &Value| {
-                ["member", "role", "project"]
-                    .iter()
-                    .all(|k| r.get(k) == body.get(k))
-            };
+            let held = |r: &Value| ["member", "role"].iter().all(|k| r.get(k) == body.get(k));
             let prefix = format!("{collection}/");
             if self
                 .resources
@@ -1078,7 +1095,7 @@ mod tests {
         ));
         assert_eq!(again["name"], name.as_str());
         // Another request for the same role of the same member is a
-        // conflict; limited to a project, it is another binding.
+        // conflict; on a project, it is another binding.
         let (status, _) = json(s.handle(
             "iam",
             "POST",
@@ -1090,11 +1107,9 @@ mod tests {
         let (status, _) = json(s.handle(
             "iam",
             "POST",
-            "/v1beta1/organizations/o/roleBindings",
+            "/v1beta1/projects/p/roleBindings",
             &[],
-            &format!(
-                r#"{{"member":"{SA}","role":"{VIEWER}","project":"//resourcemanager.origincloudapis.eu/projects/p"}}"#
-            ),
+            &binding,
         ));
         assert_eq!(status, 200);
     }
@@ -1107,9 +1122,12 @@ mod tests {
         const SA: &str = "//iam.origincloudapis.eu/organizations/o/serviceAccounts/sa-1";
         const PROJECT: &str = "//resourcemanager.origincloudapis.eu/projects/p";
         let mut s = state(json!({ "resources": [
-            { "name": "organizations/o/roleBindings/rb-1", "member": SA, "project": PROJECT },
+            { "name": "projects/p", "organization": "//resourcemanager.origincloudapis.eu/organizations/o" },
+            { "name": "projects/q", "organization": "//resourcemanager.origincloudapis.eu/organizations/other" },
+            { "name": "projects/p/roleBindings/rb-1", "member": SA },
             { "name": "organizations/o/roleBindings/rb-2", "member": SA },
             { "name": "organizations/o/roleBindings/rb-3", "member": "//iam.origincloudapis.eu/users/u-1" },
+            { "name": "projects/q/roleBindings/rb-4", "member": SA },
         ]}));
         let mut list = |query: &[(&str, &str)]| {
             let query: Vec<(String, String)> = query
