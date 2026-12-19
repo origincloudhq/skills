@@ -555,4 +555,31 @@ mod tests {
             1
         );
     }
+
+    /// The provider names Secret Manager's types `secret_manager`, not after
+    /// the service's host.
+    #[test]
+    fn the_terraform_reference_takes_the_providers_prefix_of_secretmanager() {
+        let mut f = fixture();
+        f.services[0].host = "secretmanager.origincloudapis.eu".to_owned();
+        let schema = f.provider.resource_schemas.remove("origincloud_keys_key");
+        f.provider
+            .resource_schemas
+            .insert("origincloud_secret_manager_key".to_owned(), schema.unwrap());
+        let sdks = BTreeMap::new();
+        let mut problems = Vec::new();
+        // A release from the pinned API: a service without types is a problem.
+        let mut current = inputs(&f, &sdks, "abc");
+        current.terraform_api_revision = Some("abc");
+        let text = render::terraform(&current, &f.services[0], &mut problems);
+        assert!(problems.is_empty(), "{problems:?}");
+        assert!(
+            text.contains("- resource `origincloud_secret_manager_key`"),
+            "{text}"
+        );
+        assert!(
+            text.contains("`origincloud_secret_manager_key` destroyed or replaced"),
+            "{text}"
+        );
+    }
 }

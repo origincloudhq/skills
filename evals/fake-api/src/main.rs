@@ -21,8 +21,8 @@
 //! resources by their names, canned answers for methods it doesn't model,
 //! and operations already under way. Reads, lists, creates, updates,
 //! deletes and other methods on a resource behave as the API's standard
-//! methods do; the changes of `compute`, `network` and `pvs` answer with an
-//! operation that is done a moment later, and only then take effect. Every
+//! methods do; the changes of `compute`, `kubernetes`, `network` and `pvs`
+//! answer with an operation that is done a moment later, and only then take effect. Every
 //! request goes to `--log` as one line: `METHOD /path?query STATUS body`.
 
 mod world;
@@ -44,11 +44,15 @@ const SERVICES: &[&str] = &[
     "compute",
     "dns",
     "iam",
+    "kms",
+    "kubernetes",
     "location",
     "network",
+    "objectstorage",
     "observability",
     "pvs",
     "resourcemanager",
+    "secretmanager",
     "sts",
     "support",
 ];

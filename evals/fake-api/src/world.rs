@@ -10,7 +10,7 @@ use serde::Deserialize;
 use serde_json::{json, Map, Value};
 
 /// The services whose changes answer with an operation.
-const OPERATION_SERVICES: &[&str] = &["compute", "network", "pvs"];
+const OPERATION_SERVICES: &[&str] = &["compute", "kubernetes", "network", "pvs"];
 
 /// How long a change's operation takes.
 const SETTLE: Duration = Duration::from_millis(1500);
@@ -611,6 +611,7 @@ const COLLECTIONS: &[(&str, &str)] = &[
     ("instances", "compute"),
     ("launchTemplates", "compute"),
     ("keyPairs", "compute"),
+    ("placementGroups", "compute"),
     ("volumeAttachments", "compute"),
     ("hostedZones", "dns"),
     ("recordSets", "dns"),
@@ -628,6 +629,8 @@ const COLLECTIONS: &[(&str, &str)] = &[
     ("grants", "kms"),
     ("keys", "kms"),
     ("publicKey", "kms"),
+    ("clusters", "kubernetes"),
+    ("nodePools", "kubernetes"),
     ("regions", "location"),
     ("zones", "location"),
     ("aclAssociations", "network"),
@@ -658,6 +661,7 @@ const COLLECTIONS: &[(&str, &str)] = &[
     ("vpcs", "network"),
     ("vpnConnections", "network"),
     ("vpnGateways", "network"),
+    ("buckets", "objectstorage"),
     ("snapshots", "pvs"),
     ("storageClasses", "pvs"),
     ("volumes", "pvs"),

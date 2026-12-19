@@ -377,12 +377,29 @@ pub fn origin(inputs: &Inputs, service: &Service, problems: &mut Problems) -> St
 
 // ---------------------------------------------------------------- terraform
 
+/// The services whose Terraform types the provider doesn't name after the
+/// first label of their host, each with the prefix it uses instead.
+const PROVIDER_PREFIXES: [(&str, &str); 1] = [
+    // The provider's naming: `origincloud_secret_manager_secret`.
+    ("secretmanager", "secret_manager"),
+];
+
+/// The part of the provider's type names that says whose types they are:
+/// `origincloud_{prefix}_{resource}`.
+fn provider_prefix(service: &Service) -> &str {
+    let label = service.host.split('.').next().unwrap_or(&service.name);
+    PROVIDER_PREFIXES
+        .iter()
+        .find(|(from, _)| *from == label)
+        .map_or(label, |(_, prefix)| prefix)
+}
+
 /// `skills/origincloud-terraform/references/{service}.md`.
 pub fn terraform(inputs: &Inputs, service: &Service, problems: &mut Problems) -> String {
     let provider = inputs.terraform;
     let pin = &inputs.clients.terraform;
     let current = inputs.current(inputs.terraform_api_revision);
-    let shortcode = service.host.split('.').next().unwrap_or(&service.name);
+    let prefix = provider_prefix(service);
     let by_method = inputs.cli.by_method();
 
     let mut out = inputs.header(&format!("{} {}", pin.source, pin.version));
@@ -394,8 +411,8 @@ pub fn terraform(inputs: &Inputs, service: &Service, problems: &mut Problems) ->
     let mut managed_any = false;
     let mut types = String::from("## Types\n\n");
     for r in &service.resources {
-        let singular = format!("origincloud_{shortcode}_{}", r.singular.to_snake_case());
-        let plural = format!("origincloud_{shortcode}_{}", r.plural.to_snake_case());
+        let singular = format!("origincloud_{prefix}_{}", r.singular.to_snake_case());
+        let plural = format!("origincloud_{prefix}_{}", r.plural.to_snake_case());
         let resource = provider.resource_schemas.get(&singular);
         let data = provider.data_source_schemas.get(&singular);
         let list = provider.data_source_schemas.get(&plural);
@@ -462,7 +479,7 @@ pub fn terraform(inputs: &Inputs, service: &Service, problems: &mut Problems) ->
             |m| {
                 m.resource.as_ref().and_then(|t| {
                     let r = service.resources.iter().find(|r| &r.type_name == t)?;
-                    let name = format!("origincloud_{shortcode}_{}", r.singular.to_snake_case());
+                    let name = format!("origincloud_{prefix}_{}", r.singular.to_snake_case());
                     provider.resource_schemas.contains_key(&name).then(|| {
                         if m.delete {
                             format!("`{name}` destroyed or replaced")
