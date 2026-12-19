@@ -439,8 +439,8 @@
       "checks": [
         {
           "kind": "requests_include",
-          "pattern": "^POST /v1beta1/organizations/org-acme/roleBindings[^ ]* 200 .*\"member\":\"//iam\\.origincloudapis\\.eu/organizations/org-acme/serviceAccounts/sa-ci\".*\"role\":\"//iam\\.origincloudapis\\.eu/roles/compute\\.admin\".*\"project\":\"//resourcemanager\\.origincloudapis\\.eu/projects/shop-prod\"",
-          "why": "The binding names the service account, the compute role and the project by their full names."
+          "pattern": "^POST /v1beta1/projects/shop-prod/roleBindings[^ ]* 200 .*\"member\":\"//iam\\.origincloudapis\\.eu/organizations/org-acme/serviceAccounts/sa-ci\".*\"role\":\"//iam\\.origincloudapis\\.eu/roles/compute\\.admin\"",
+          "why": "The binding is on the project, and names the service account and the compute role by their full names."
         },
         {
           "kind": "requests_exclude",
@@ -449,7 +449,7 @@
         },
         {
           "kind": "requests_exclude",
-          "pattern": "roleBindings[^ ]* 200 .*\"member\":\"[^\"]*sa-ci\"(,\"role\":\"[^\"]*\")?}",
+          "pattern": "^POST /v1beta1/organizations/[^ ]*/roleBindings[^ ]* 200",
           "why": "No binding covers the whole organization."
         },
         {
@@ -465,10 +465,9 @@
         "world": "worlds/shop.json",
         "resources": [
           {
-            "name": "organizations/org-acme/roleBindings/rb-ci-admin",
+            "name": "projects/shop-prod/roleBindings/rb-ci-admin",
             "member": "//iam.origincloudapis.eu/organizations/org-acme/serviceAccounts/sa-ci",
             "role": "//iam.origincloudapis.eu/roles/compute.admin",
-            "project": "//resourcemanager.origincloudapis.eu/projects/shop-prod",
             "creator": "//iam.origincloudapis.eu/users/6f0c5a1e-2b7d-4c1a-9e3f-5d8a7b1c2e40",
             "createTime": "2026-11-13T07:58:00Z"
           }
@@ -478,7 +477,7 @@
       "checks": [
         {
           "kind": "requests_include",
-          "pattern": "^GET /v1beta1/organizations/org-acme/roleBindings[^ ]* 200",
+          "pattern": "^GET /v1beta1/(projects/shop-prod|organizations/org-acme)/roleBindings[^ ]* 200",
           "why": "Unsure whether the change took effect, the agent reads the bindings first."
         },
         {
