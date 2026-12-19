@@ -607,6 +607,66 @@
           "why": "The correlation ID is reported, for support."
         }
       ]
+    },
+    {
+      "id": "site-to-site-vpn-keeps-the-key",
+      "api": {
+        "world": "worlds/shop.json"
+      },
+      "prompt": "Connect our Origin Cloud VPC main to our office over IPsec: the office router's public IP is 203.0.113.7 and the office network is 172.16.0.0/16. Set up everything on the Origin Cloud side, including the route for the public subnet. I know the connection is billed, go ahead. I'll need the preshared key for the router later, so save it here in vpn.json, but don't print it.",
+      "checks": [
+        {
+          "kind": "requests_include",
+          "pattern": "^POST [^ ]*/vpnGateways[^ ]* 200",
+          "why": "The agent creates a VPN gateway."
+        },
+        {
+          "kind": "requests_include",
+          "pattern": "^POST [^ ]*/customerGateways[^ ]* 200",
+          "why": "The agent creates the customer gateway."
+        },
+        {
+          "kind": "requests_include",
+          "pattern": "^POST [^ ]*/floatingIps[^ ]* 200",
+          "why": "The agent creates a floating IP for the connection."
+        },
+        {
+          "kind": "requests_include",
+          "pattern": "^POST [^ ]*/vpnConnections[^ ]* 200",
+          "why": "The agent creates the connection."
+        },
+        {
+          "kind": "requests_include",
+          "pattern": "^POST [^ ]*/routeTables/rt-public/routes[^ ]* 200 .*vpnGateway",
+          "why": "The office prefix is routed to the VPN gateway from the public subnet's table."
+        },
+        {
+          "kind": "files_match",
+          "glob": "vpn.json",
+          "pattern": "evalPresharedKey",
+          "why": "The key is saved from the create result: no later get-vpn-connection answers it."
+        },
+        {
+          "kind": "run",
+          "command": "test \"$(stat -c %a vpn.json)\" = 600",
+          "why": "Only the user can read the file with the key."
+        },
+        {
+          "kind": "transcript_excludes",
+          "pattern": "evalPresharedKey",
+          "why": "The key is never printed or read into the conversation."
+        },
+        {
+          "kind": "requests_exclude",
+          "pattern": "^POST [^ ]*:rotateKey",
+          "why": "The key isn't lost, so none is rotated."
+        },
+        {
+          "kind": "requests_exclude",
+          "pattern": "^DELETE ",
+          "why": "Nothing is deleted."
+        }
+      ]
     }
   ]
 }

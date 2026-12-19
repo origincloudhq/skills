@@ -492,7 +492,10 @@
   "routeTableAssociations": "rta",
   "volumeAttachments": "att",
   "roleBindings": "rb",
-  "serviceAccounts": "sa"
+  "serviceAccounts": "sa",
+  "vpnGateways": "vpngw",
+  "customerGateways": "cgw",
+  "vpnConnections": "vpn"
  },
  "created": {
   "volumes": {
@@ -515,6 +518,12 @@
   },
   "floatingIps": {
    "address": "192.0.2.57"
+  },
+  "vpnGateways": {
+   "state": "ACTIVE"
+  },
+  "vpnConnections": {
+   "tunnelState": "DOWN"
   },
   "volumeAttachments": {
    "state": "ATTACHED",

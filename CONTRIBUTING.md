@@ -151,7 +151,9 @@ its credentials in the environment and this machine's toolchains.
 A task with an `api` runs the real `origin` CLI against a fake API,
 `evals/fake-api`: a world of resources (`skills/{skill}/evals/worlds/`)
 that it reads, lists, creates, changes and deletes as the API does, with
-operations that take a moment, and a log of every request it received. As
+operations that take a moment, and a log of every request it received. A
+VPN connection's create and key rotation answer at once with a preshared
+key that no later answer holds, as the API's do. As
 the API does, it holds and takes every reference to another resource, a
 role binding's member and role included, as a full name
 (`//{service}.origincloudapis.eu/{relative name}`, a user by id), and refuses
