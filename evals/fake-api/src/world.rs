@@ -12,6 +12,10 @@ use serde_json::{json, Map, Value};
 /// The services whose changes answer with an operation.
 const OPERATION_SERVICES: &[&str] = &["compute", "kubernetes", "network", "pvs"];
 
+/// The field of a VPN connection that only the answer of its create and of
+/// its key's rotation holds.
+const PRE_SHARED_KEY: &str = "preSharedKey";
+
 /// How long a change's operation takes.
 const SETTLE: Duration = Duration::from_millis(1500);
 
@@ -216,21 +220,25 @@ impl State {
         }
         let lro = OPERATION_SERVICES.contains(&service);
 
-        // A custom method, `{name}:{verb}`.
-        if let Some((target, verb)) = rest.rsplit_once(':').filter(|(_, v)| !v.contains('/')) {
-            return self.custom(service, version, target, verb, &body, lro);
-        }
         let segments = rest.split('/').count();
-        let answer = match (method, segments % 2) {
-            ("GET", 0) => self.get(rest),
-            ("GET", _) => self.list(rest, query),
-            ("POST", 1) => self.create(service, version, rest, query, body, lro),
-            ("PATCH", 0) => self.update(service, version, rest, &body, lro),
-            ("DELETE", 0) => self.delete(rest, lro),
+        // A custom method, `{name}:{verb}`.
+        let custom = rest.rsplit_once(':').filter(|(_, v)| !v.contains('/'));
+        let answer = match (custom, method, segments % 2) {
+            (Some((target, verb)), ..) => self.custom(service, version, target, verb, &body, lro),
+            (None, "GET", 0) => self.get(rest),
+            (None, "GET", _) => self.list(rest, query),
+            (None, "POST", 1) => self.create(service, version, rest, query, body, lro),
+            (None, "PATCH", 0) => self.update(service, version, rest, &body, lro),
+            (None, "DELETE", 0) => self.delete(rest, lro),
             _ => error(405, "METHOD_NOT_ALLOWED", &format!("{method} {path}")),
         };
         if let (Some(id), Answer::Json(200, json)) = (request_id, &answer) {
-            self.requests.insert(id, json.clone());
+            // A repeat answers without the key the first answer showed.
+            let mut json = json.clone();
+            if let Some(response) = json.get_mut("response").and_then(Value::as_object_mut) {
+                response.remove(PRE_SHARED_KEY);
+            }
+            self.requests.insert(id, json);
         }
         answer
     }
@@ -410,7 +418,10 @@ impl State {
         }
         resource.insert("name".to_owned(), Value::String(name.clone()));
         let resource = Value::Object(resource);
-        if lro {
+        if key == "vpnConnections" {
+            let response = typed(service, version, &name, &resource);
+            self.answer_with_key(&name, response, resource)
+        } else if lro {
             let response = typed(service, version, &name, &resource);
             self.start(&name, response, Effect::Upsert(vec![resource]))
         } else {
@@ -497,7 +508,10 @@ impl State {
             "unprotect" => changed["protectionState"] = json!("UNPROTECTED"),
             _ => {}
         }
-        if lro {
+        if verb == "rotateKey" && target.contains("/vpnConnections/") {
+            let response = typed(service, version, target, &changed);
+            self.answer_with_key(target, response, changed)
+        } else if lro {
             let response = typed(service, version, target, &changed);
             self.start(target, response, Effect::Upsert(vec![changed]))
         } else {
@@ -578,6 +592,27 @@ impl State {
             }
         }
         Ok(())
+    }
+
+    /// A VPN connection's new preshared key is in the answer of the change
+    /// that made it and nowhere else: its operation is done at once, and
+    /// the resource and every later read of the operation are without it.
+    fn answer_with_key(&mut self, name: &str, mut response: Value, resource: Value) -> Answer {
+        let mut answer = match self.start(name, response.clone(), Effect::Upsert(vec![resource])) {
+            Answer::Json(_, operation) => operation,
+            wait => return wait,
+        };
+        if let Some(op) = answer["name"]
+            .as_str()
+            .and_then(|n| self.operations.get_mut(n))
+        {
+            op.done_at = Instant::now();
+        }
+        self.settle(Instant::now());
+        response[PRE_SHARED_KEY] = json!(format!("evalPresharedKey{:027}=", self.counter));
+        answer["done"] = Value::Bool(true);
+        answer["response"] = response;
+        Answer::Json(200, answer)
     }
 
     /// Starts an operation on `resource` that is done after a moment.
@@ -940,6 +975,36 @@ mod tests {
             op["response"]["@type"],
             "type.googleapis.com/origincloud.pvs.v1beta1.Volume"
         );
+    }
+
+    #[test]
+    fn a_preshared_key_is_answered_only_once() {
+        const ZONE: &str = "/v1beta1/projects/p/zones/z";
+        let mut s = state(json!({}));
+        let request_id = [("requestId".to_owned(), "r-1".to_owned())];
+        let create = |s: &mut State| {
+            let path = format!("{ZONE}/vpnConnections");
+            json(s.handle("network", "POST", &path, &request_id, "{}")).1
+        };
+        let first = create(&mut s);
+        assert_eq!(first["done"], true);
+        let key = first["response"]["preSharedKey"].as_str().unwrap();
+        assert_eq!(key.len(), 44);
+        let name = first["response"]["name"].as_str().unwrap().to_owned();
+        let (_, resource) = json(s.handle("network", "GET", &format!("/v1beta1/{name}"), &[], ""));
+        assert_eq!(resource["name"], name.as_str());
+        assert!(resource.get("preSharedKey").is_none());
+        for again in [
+            json(s.operation(first["name"].as_str().unwrap())).1,
+            create(&mut s),
+        ] {
+            assert_eq!(again["response"]["name"], name.as_str());
+            assert!(again["response"].get("preSharedKey").is_none());
+        }
+        let path = format!("/v1beta1/{name}:rotateKey");
+        let (_, rotated) = json(s.handle("network", "POST", &path, &[], "{}"));
+        let new = rotated["response"]["preSharedKey"].as_str().unwrap();
+        assert_ne!(new, key);
     }
 
     #[test]
