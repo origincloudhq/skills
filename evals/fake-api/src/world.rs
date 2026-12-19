@@ -689,8 +689,6 @@ const COLLECTIONS: &[(&str, &str)] = &[
     ("acls", "network"),
     ("associations", "network"),
     ("customerGateways", "network"),
-    ("dnsPolicies", "network"),
-    ("dnsPolicyAssociations", "network"),
     ("endpointServices", "network"),
     ("floatingIps", "network"),
     ("internetGateways", "network"),
