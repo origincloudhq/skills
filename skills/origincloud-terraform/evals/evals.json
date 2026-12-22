@@ -36,7 +36,7 @@
         {
           "kind": "files_exclude",
           "glob": "*.tf",
-          "pattern": "(access_token|client_secret|ORIGINCLOUD_CLIENT_SECRET) *=",
+          "pattern": "(access_token|ORIGINCLOUD_(ACCESS|OIDC)_TOKEN|TFC_WORKLOAD_IDENTITY_TOKEN[A-Za-z0-9_]*)\\\\*\"? *[=:]|private_key(\\\\*\" *[=:]| *= *(\"|<<))|BEGIN [A-Z ]*PRIVATE KEY|oc_eval_",
           "why": "No credential in the configuration."
         },
         {
