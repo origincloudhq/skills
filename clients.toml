@@ -13,7 +13,7 @@ revision = "a34c5c2ebace476ca6b1cb2a36493712da68e67b"
 # its command tree comes from: "release" for the commands.json the release
 # carries, or a file of this repository.
 [cli]
-version = "7.0.0"
+version = "7.1.0"
 commands = "release"
 
 # The provider release the origincloud-terraform skill describes, by its
