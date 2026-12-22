@@ -7,24 +7,24 @@
 # [[no_tool]] list says which methods an agent isn't handed. API_REVISION
 # is the API revision this commit was generated from.
 [mcp]
-revision = "3af4003873077267eb94ea3fc7d600c693af8e07"
+revision = "1d4ed087847d4c1a97d934d75c9351eaf1189f2c"
 
 # The `origin` CLI release the `origin` skill describes. `commands` is where
 # its command tree comes from: "release" for the commands.json the release
 # carries, or a file of this repository.
 [cli]
-version = "7.1.0"
+version = "7.2.0"
 commands = "release"
 
 # The provider release the origincloud-terraform skill describes, by its
 # registry address; its schema is what `tofu providers schema -json` prints.
 [terraform]
 source = "origincloudhq/origincloud"
-version = "0.72.1"
+version = "0.73.0"
 
 # The SDK releases the origincloud-sdk skill describes, by their tags
 # (v{version}) in origincloudhq/sdk-rust, sdk-go and sdk-typescript.
 [sdk]
-rust = "0.139.0"
-go = "0.131.0"
+rust = "0.140.0"
+go = "0.132.0"
 typescript = "0.135.0"
