@@ -10,7 +10,7 @@ use std::fmt::Write as _;
 use heck::ToSnakeCase;
 
 use crate::cli;
-use crate::docs::first_sentence;
+use crate::docs::{closing_values, first_sentence};
 use crate::model::{Behavior, Field, Kind2, Method, Resource, Service};
 use crate::pins::{Clients, Docs};
 use crate::sdk::{self, Language, LANGUAGES};
@@ -113,6 +113,16 @@ fn field_about(f: &Field) -> String {
         let _ = write!(text, " One of the oneof `{o}`.");
     }
     cell(text.trim())
+}
+
+/// A Terraform attribute's or block's description for a table: its first
+/// sentence, and the values it ends in.
+fn attribute_about(description: &str) -> String {
+    let first = first_sentence(description);
+    match closing_values(description) {
+        Some(values) if values != first => cell(&format!("{first} {values}")),
+        _ => cell(first),
+    }
 }
 
 /// The resource's names and fields, in the API's JSON.
@@ -459,7 +469,7 @@ pub fn terraform(inputs: &Inputs, service: &Service, problems: &mut Problems) ->
                 let _ = writeln!(
                     types,
                     "| `{name}` | {mode} | {} |",
-                    cell(first_sentence(&a.description))
+                    attribute_about(&a.description)
                 );
             }
             for (name, b) in &schema.block.block_types {
@@ -467,7 +477,7 @@ pub fn terraform(inputs: &Inputs, service: &Service, problems: &mut Problems) ->
                     types,
                     "| `{name}` | block ({}) | {} |",
                     b.nesting_mode,
-                    cell(first_sentence(&b.block.description))
+                    attribute_about(&b.block.description)
                 );
             }
             types.push('\n');
@@ -752,6 +762,39 @@ mod tests {
                 about: String::new(),
             }],
         }
+    }
+
+    #[test]
+    fn an_attribute_keeps_the_values_its_description_ends_in() {
+        let description = "How the type's vCPUs are allocated. `DEDICATED`: every vCPU is \
+            the instance's own, to use fully all the time. `BURST`: the instance is \
+            guaranteed `baseline_cpu_percent` of each vCPU, and can use them fully while it \
+            has CPU credits. One credit is one vCPU used fully for one minute; without any \
+            left the instance is held to its baseline. One of `DEDICATED`, `BURST`.";
+        assert_eq!(
+            attribute_about(description),
+            "How the type's vCPUs are allocated. One of `DEDICATED`, `BURST`."
+        );
+    }
+
+    #[test]
+    fn an_attribute_of_one_sentence_is_unchanged() {
+        assert_eq!(attribute_about("The name."), "The name.");
+        assert_eq!(attribute_about("One of `A`, `B`."), "One of `A`, `B`.");
+        assert_eq!(attribute_about("One of `A`. One of `A`."), "One of `A`.");
+    }
+
+    #[test]
+    fn an_attribute_without_values_keeps_its_first_sentence() {
+        assert_eq!(attribute_about("The name. It is unique."), "The name.");
+    }
+
+    #[test]
+    fn values_with_dots_are_not_cut() {
+        assert_eq!(
+            attribute_about("The role. More. One of `roles/a.b`, `c. d`."),
+            "The role. One of `roles/a.b`, `c. d`."
+        );
     }
 
     #[test]

@@ -86,6 +86,19 @@ pub fn first_sentence(text: &str) -> &str {
     &paragraph[..end]
 }
 
+/// The "One of `…`." sentence `text` ends in, if it ends in one.
+pub fn closing_values(text: &str) -> Option<&str> {
+    let mut rest = text.trim_end().rsplit("\n\n").next()?;
+    loop {
+        let sentence = first_sentence(rest);
+        let after = rest[sentence.len()..].trim_start();
+        if after.is_empty() {
+            return sentence.starts_with("One of `").then_some(sentence);
+        }
+        rest = after;
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -105,5 +118,20 @@ mod tests {
     fn the_first_sentence_ends_at_a_dot_outside_backticks() {
         assert_eq!(first_sentence("Sets `a.b`. Then more."), "Sets `a.b`.");
         assert_eq!(first_sentence("No dot"), "No dot");
+    }
+
+    #[test]
+    fn the_closing_values_are_the_last_sentence_that_lists_them() {
+        assert_eq!(
+            closing_values("The kind. `A`: more. One of `A`, `B`."),
+            Some("One of `A`, `B`.")
+        );
+        assert_eq!(
+            closing_values("The kind.\n\nMore. One of `A`.\n"),
+            Some("One of `A`.")
+        );
+        assert_eq!(closing_values("One of `A`. More."), None);
+        assert_eq!(closing_values("The kind. One of the images."), None);
+        assert_eq!(closing_values(""), None);
     }
 }
