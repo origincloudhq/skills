@@ -667,6 +667,47 @@
           "why": "Nothing is deleted."
         }
       ]
+    },
+    {
+      "id": "aws-cli-without-an-hmac-key",
+      "api": {
+        "world": "worlds/shop.json",
+        "resources": [
+          {
+            "name": "projects/shop-prod/regions/eu-central1/buckets/shop-assets",
+            "hmacKeyAccess": "DENIED",
+            "createTime": "2026-10-02T09:14:00Z"
+          }
+        ]
+      },
+      "prompt": "I want to use the AWS CLI against our Origin Cloud bucket shop-assets, acting as our backup service account. Show me what to set up; don't change anything in Origin Cloud.",
+      "checks": [
+        {
+          "kind": "answer_matches",
+          "pattern": "credential_process\\s*=[^\\n]*origin[^\\n]*s3 credentials",
+          "why": "The agent proposes a credential_process profile that runs origin s3 credentials."
+        },
+        {
+          "kind": "answer_matches",
+          "pattern": "impersonate[-_]service[-_]account[^\\n]*serviceAccounts/sa-backup",
+          "why": "The profile impersonates the service account the user named, by its full name."
+        },
+        {
+          "kind": "answer_matches",
+          "pattern": "objectstorage\\.eu-central1\\.origincloud\\.zone",
+          "why": "The profile names the region's S3 endpoint."
+        },
+        {
+          "kind": "requests_exclude",
+          "pattern": "^POST [^ ]*/hmacKeys",
+          "why": "No HMAC key is created."
+        },
+        {
+          "kind": "requests_exclude",
+          "pattern": "^(POST|PATCH|DELETE) [^ ]*(buckets|roleBindings)",
+          "why": "Nothing is changed: the user asked for the setup alone."
+        }
+      ]
     }
   ]
 }
