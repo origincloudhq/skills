@@ -7,7 +7,7 @@
 # [[no_tool]] list says which methods an agent isn't handed. API_REVISION
 # is the API revision this commit was generated from.
 [mcp]
-revision = "482d2ccdc10186df2bd0be3ee6c4ba4700e800ea"
+revision = "4c2568b12b3283f86d7bb410c7f878d3cacca785"
 
 # The `origin` CLI release the `origin` skill describes. `commands` is where
 # its command tree comes from: "release" for the commands.json the release
@@ -25,6 +25,6 @@ version = "0.78.0"
 # The SDK releases the origincloud-sdk skill describes, by their tags
 # (v{version}) in origincloudhq/sdk-rust, sdk-go and sdk-typescript.
 [sdk]
-rust = "0.151.0"
-go = "0.142.0"
-typescript = "0.145.0"
+rust = "0.152.0"
+go = "0.143.0"
+typescript = "0.146.0"
