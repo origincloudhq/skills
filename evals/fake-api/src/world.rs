@@ -665,6 +665,7 @@ const COLLECTIONS: &[(&str, &str)] = &[
     ("keyPairs", "compute"),
     ("placementGroups", "compute"),
     ("volumeAttachments", "compute"),
+    ("databases", "database"),
     ("hostedZones", "dns"),
     ("recordSets", "dns"),
     ("vpcAttachments", "dns"),
