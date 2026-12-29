@@ -670,6 +670,7 @@ const COLLECTIONS: &[(&str, &str)] = &[
     ("recordSets", "dns"),
     ("vpcAttachments", "dns"),
     ("auditLogEntries", "iam"),
+    ("conditionKeys", "iam"),
     ("federatedCredentials", "iam"),
     ("permissions", "iam"),
     ("roleBindings", "iam"),
